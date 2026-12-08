@@ -48,22 +48,12 @@ html[data-theme="dark"] .cw-rcard span { color: #FFDD00; }
 .cw-thumbs { display: flex; gap: .4rem; overflow-x: auto; margin-top: .4rem; }
 .cw-thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; border: 2px solid transparent; cursor: pointer; opacity: .75; }
 .cw-thumbs img.on { border-color: var(--g-accent, #B8945B); opacity: 1; }
-.cw-pvnote { font-size: .78rem; color: var(--g-text-2, #777); min-height: 1rem; margin-top: .3rem; }
 .cw-lbl { font-weight: 700; font-size: .85rem; margin: .9rem 0 .35rem; }
 .cw-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .4rem; }
 .cw-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 .cw-opt { min-height: 38px; padding: .3rem .85rem; border-radius: 99px; border: 1px solid var(--mc-card-edge, rgba(127,127,127,.4)); background: transparent; color: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
 .cw-opt.on { background: linear-gradient(180deg, #D2B27A, #B8945B); color: #0F1E33; border-color: transparent; font-weight: 800; }
 html[data-theme="dark"] .cw-opt.on { background: linear-gradient(180deg, #FFE760, #FFDD00); color: #0C1D2F; }
-.cw-sws { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: .35rem; }
-.cw-sw { display: flex; align-items: center; gap: .35rem; padding: .3rem .45rem; min-height: 38px; border-radius: 10px; border: 1px solid var(--mc-card-edge, rgba(127,127,127,.35)); background: transparent; color: inherit; font-size: .74rem; text-align: left; cursor: pointer; }
-.cw-sw.on { outline: 2px solid var(--g-accent, #B8945B); }
-.cw-dot { display: inline-block; flex: 0 0 18px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(127,127,127,.55); }
-.cw-picker { width: 52px; height: 46px; border: 0; background: none; padding: 0; }
-.cw-selcols { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .4rem; }
-.cw-selc { display: inline-flex; align-items: center; border: 1px solid var(--mc-card-edge, rgba(127,127,127,.4)); border-radius: 99px; overflow: hidden; }
-.cw-selc.pv { outline: 2px solid var(--g-accent, #B8945B); }
-.cw-selc button { display: inline-flex; align-items: center; gap: .3rem; border: 0; background: transparent; color: inherit; padding: .25rem .6rem; font-size: .8rem; cursor: pointer; }
 .cw-dd { margin-top: .7rem; border: 1px solid var(--mc-card-edge, rgba(127,127,127,.35)); border-radius: 12px; }
 .cw-dd summary { cursor: pointer; padding: .6rem .8rem; font-weight: 600; font-size: .9rem; }
 .cw-in { padding: 0 .8rem .8rem; }
@@ -96,7 +86,6 @@ html[data-theme="dark"] .cw-opt.on { background: linear-gradient(180deg, #FFE760
 @media (max-width: 380px) { .cw-two { grid-template-columns: 1fr; } }
 
 .pm-dialog .text-center h2 { padding-right: 0; }
-.cw-picker { border-radius: 12px; overflow: hidden; cursor: pointer; }
 
 /* ---- home: one-line category strip ---- */
 .cw-catline { margin: .2rem 0 .8rem; padding: .1rem .15rem .3rem; flex-wrap: nowrap; }
@@ -123,3 +112,47 @@ html[data-theme="dark"] .cw-railwrap { --rail-bg: #172d49; }
 
 /* ---- hide Netlify's free-plan "Powered by Netlify" badge ---- */
 #netlify-badge, #netlify-banner, netlify-badge, [id*="netlify" i], [class*="netlify" i], iframe[src*="netlify" i], body > a[href*="netlify.com"], html > a[href*="netlify.com"] { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; width: 0 !important; height: 0 !important; }
+
+/* ---- "What you get" panel inside How It Works (moved from the homepage; same .home-panel look) ---- */
+.home-panel.how-panel { grid-template-columns: 1fr; gap: .25rem; margin: 0 0 1rem; }
+.how-panel .home-panel-item { display: grid; grid-template-columns: 48px 1fr; column-gap: .8rem; row-gap: .05rem; align-items: center; text-align: left; padding: .45rem .5rem; }
+.how-panel .hp-ico { grid-row: 1 / span 2; margin: 0; }
+.how-panel .home-panel-item strong { align-self: end; }
+.how-panel .home-panel-item span:not(.hp-ico) { align-self: start; }
+@media (min-width: 600px) {
+  .home-panel.how-panel { grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+  .how-panel .home-panel-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .15rem; padding: .5rem .3rem; }
+  .how-panel .hp-ico { margin-bottom: .25rem; }
+}
+
+/* ---- floating "‹ Back" button (js/nav.js): fixed, takes no layout space ---- */
+.nav-backbar { position: fixed; left: 8px; bottom: calc(var(--cw-foot, 0px) + 12px); z-index: 150; margin: 0; padding: 0; pointer-events: none; }
+.nav-backbar[hidden] { display: none; }
+.nav-back { pointer-events: auto; display: inline-flex; align-items: center; gap: .05rem; min-height: 38px; padding: .2rem .75rem .2rem .45rem; border-radius: 999px; border: 1px solid var(--g-border, rgba(127,127,127,.35)); background: var(--g-solid, #F4F0E8); color: var(--g-heading, inherit); font-weight: 700; font-size: .78rem; line-height: 1; cursor: pointer; opacity: .94; box-shadow: 0 8px 18px -8px rgba(0,0,0,.55); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.nav-back i { font-size: .95rem; color: var(--g-accent, #B8945B); }
+.nav-back:active { transform: scale(.96); }
+.nav-back:focus-visible { outline: 2px solid var(--g-accent, #B8945B); outline-offset: 2px; }
+
+/* ---- MENU dropdown (positioned by CSS, toggled by js/nav.js) ---- */
+.mobile-widgets { position: relative; }
+.mobile-widgets .dropdown-toggle { position: relative; z-index: 2; touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.mobile-widgets .dropdown-menu { position: absolute; top: calc(100% + 6px); right: 0; left: auto; margin: 0; min-width: 12rem; z-index: 1100; }
+.mobile-widgets .dropdown-menu.show { display: block; }
+.content-header { position: relative; }
+.menu-scrim { position: absolute; inset: 0; z-index: 1050; background: transparent; -webkit-tap-highlight-color: transparent; }
+.menu-scrim[hidden] { display: none; }
+
+/* ---- dark theme: blended plum-to-cobalt glass cards (match the page's mixed shades instead of flat plum) ---- */
+html[data-theme="dark"] .card, html[data-theme="dark"] .card-section, html[data-theme="dark"] .list-item,
+html[data-theme="dark"] .quick-contact-box, html[data-theme="dark"] .contact-container, html[data-theme="dark"] .alert,
+html[data-theme="dark"] .stat-card, html[data-theme="dark"] .action-item, html[data-theme="dark"] .accordion-item,
+html[data-theme="dark"] .table-responsive, html[data-theme="dark"] .home-panel, html[data-theme="dark"] .cw-tile,
+html[data-theme="dark"] .pcard, html[data-theme="dark"] .hub-empty, html[data-theme="dark"] .reg-ok, html[data-theme="dark"] #tab2 .icon-item-explore {
+  background: linear-gradient(150deg, rgba(96,26,86,.40) 0%, rgba(51,11,46,.46) 50%, rgba(28,69,113,.40) 100%);
+  border: 1px solid rgba(255,255,255,.13);
+  box-shadow: 0 12px 28px -16px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+}
+html[data-theme="dark"] .card, html[data-theme="dark"] .card-section, html[data-theme="dark"] .home-panel {
+  -webkit-backdrop-filter: blur(12px) saturate(125%); backdrop-filter: blur(12px) saturate(125%);
+}
+html[data-theme="dark"] .cw-railwrap::before, html[data-theme="dark"] .cw-railwrap::after { display: none; }

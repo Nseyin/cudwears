@@ -4,7 +4,7 @@ CUDMAZE's layout (header, sidebar, Home / Market / Services / Rentals / List bar
 
 ## What you get
 - **Market**: designs from Supabase with category and type filters, sorting, search, hearts (saved), share links (/p/<id>).
-- **Product sheet**: unlimited colours (6 per item) with photo preview, sizes, modifications, measurements, per-item customisation.
+- **Product sheet**: sizes, modifications, measurements, per-item customisation.
 - **Cart + checkout**: up to 10 items per order, deposit %, OPay / PocketApp / bank cards, tracking ID, WhatsApp receipt.
 - **Track Order** (saved on the phone + lookup), **Size Guide** (saved measurements pre-fill orders), **Custom & Help** (bookings, returns, complaints).
 - **Services / Rentals / List**: tailoring, fittings, alterations, embroidery, laundry; outfit, bridal and accessory hire; anyone can list, you approve.

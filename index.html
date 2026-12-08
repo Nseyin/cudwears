@@ -5,9 +5,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>CUDWEARS | Clothing, Footwear &amp; Home, Made Your Way</title>
-    <meta name="description" content="CUDWEARS: made-to-order clothing, footwear, bags and home pieces from designers across Nigeria. Pick your colours, add your modifications, hire a tailor or rent an outfit." />
+    <meta name="description" content="CUDWEARS: made-to-order clothing, footwear, bags and home pieces from designers across Nigeria. Choose your size, add your modifications, hire a tailor or rent an outfit." />
     <meta property="og:title" content="CUDWEARS | Clothing, Footwear &amp; Home" />
-    <meta property="og:description" content="Pick your colours, add your modifications and order in a tap." />
+    <meta property="og:description" content="Choose your size, add your modifications and order in a tap." />
 
 <!-- External Stylesheets -->
 
@@ -131,7 +131,7 @@
   </button>
 
   <div class="dropdown mobile-widgets">
-    <button class="btn btn-sm btn-outline-light text-bg-dark dropdown-toggle dropdown-toggle-center" type="button" data-bs-toggle="dropdown">MENU</button>
+    <button class="btn btn-sm btn-outline-light text-bg-dark dropdown-toggle dropdown-toggle-center" type="button" aria-expanded="false" aria-haspopup="true">MENU</button>
     <ul class="dropdown-menu dropdown-menu-end">
       <li><button class="dropdown-item btn btn-sm" onclick="openTab(event, 'tab4')">New In &amp; Saved</button></li>
       <li><button class="dropdown-item btn btn-sm" onclick="openTab(event, 'tab5')">Designers</button></li>
@@ -160,18 +160,12 @@
     <div class="home-hero-copy">
       <span class="hub-eyebrow" style="color:#D2B27A">Clothing &middot; Footwear &middot; Home</span>
       <h2>Dress it <em>your way</em></h2>
-      <p>Pick any colour, add your modifications and order from designers across Nigeria. Hire a tailor or rent an outfit too.</p>
+      <p>Choose your size, add your modifications and order from designers across Nigeria. Hire a tailor or rent an outfit too.</p>
       <div class="home-hero-cta">
         <button type="button" class="btn btn-success" data-tab="tab3">Start Shopping</button>
         <button type="button" class="btn btn-ghost" data-reg="store" style="color:#F4F0E8;border-color:rgba(244,240,232,.4)">List Your Business</button>
       </div>
     </div>
-  </div>
-  <div class="home-panel" role="list">
-    <div class="home-panel-item" role="listitem"><span class="hp-ico"><i class="bi bi-palette" aria-hidden="true"></i></span><strong>Any Colour</strong><span>Full palette or your own shade</span></div>
-    <div class="home-panel-item" role="listitem"><span class="hp-ico"><i class="bi bi-rulers" aria-hidden="true"></i></span><strong>Made To Measure</strong><span>Your size, your changes</span></div>
-    <div class="home-panel-item" role="listitem"><span class="hp-ico"><i class="bi bi-geo-alt" aria-hidden="true"></i></span><strong>Track Your Order</strong><span>From dye to doorstep</span></div>
-    <div class="home-panel-item" role="listitem"><span class="hp-ico"><i class="bi bi-credit-card-2-front" aria-hidden="true"></i></span><strong>Pay Your Way</strong><span>Transfer, OPay or PocketApp</span></div>
   </div>
 
   <div id="homeCats" class="chip-row cw-catline" role="list" aria-label="Shop by category"></div>
@@ -214,7 +208,7 @@
   <button type="button" class="cw-feat" data-tab="tab10">
     <span class="cw-feat-pill">CUSTOM</span>
     <h3>Dress it your way</h3>
-    <p>Any colours, your modifications, your measurements. Book a custom design or fitting.</p>
+    <p>Your modifications, your measurements. Book a custom design or fitting.</p>
     <span class="cw-feat-arrow">&rarr;</span>
   </button>
 
@@ -250,7 +244,7 @@
     <div class="tab3-search-bar">
       <div class="search-container-view">
         <i class="bi bi-search"></i>
-        <input type="text" class="view-search" data-target-list="#serviceList" placeholder="Search designs, colours &amp; designers..." />
+        <input type="text" class="view-search" data-target-list="#serviceList" placeholder="Search designs &amp; designers..." />
       </div>
     </div>
     <div id="shopToolbar" class="hub-toolbar"></div>
@@ -349,13 +343,19 @@
     <div class="p-2">
       <h4>How It Works</h4>
       <p class="card card-body alert alert-secondary">Ordering on CUDWEARS takes four simple steps, and you pay the way that suits you.</p>
+      <h5 class="sub-h">What you get</h5>
+      <div class="home-panel how-panel" role="list">
+        <div class="home-panel-item" role="listitem"><span class="hp-ico"><i class="bi bi-rulers" aria-hidden="true"></i></span><strong>Made To Measure</strong><span>Your size, your changes</span></div>
+        <div class="home-panel-item" role="listitem"><span class="hp-ico"><i class="bi bi-geo-alt" aria-hidden="true"></i></span><strong>Track Your Order</strong><span>From order to doorstep</span></div>
+        <div class="home-panel-item" role="listitem"><span class="hp-ico"><i class="bi bi-credit-card-2-front" aria-hidden="true"></i></span><strong>Pay Your Way</strong><span>Transfer, OPay or PocketApp</span></div>
+      </div>
       <div class="card mb-2"><div class="card-body">
         <h5 class="fw-bold mb-1"><i class="bi bi-search me-2" style="color: var(--color-primary-new)"></i>1. Find a design</h5>
         <p class="mb-0">Browse by category, search for a style or visit a designer. Tap the heart to save designs for later.</p>
       </div></div>
       <div class="card mb-2"><div class="card-body">
-        <h5 class="fw-bold mb-1"><i class="bi bi-palette me-2" style="color: var(--color-primary-new)"></i>2. Make it yours</h5>
-        <p class="mb-0">Pick up to six colours (the photo previews them), choose a size, tick modifications and add your measurements and notes. Ordering several? Each one can be different.</p>
+        <h5 class="fw-bold mb-1"><i class="bi bi-sliders me-2" style="color: var(--color-primary-new)"></i>2. Make it yours</h5>
+        <p class="mb-0">Choose a size, tick modifications and add your measurements and notes. Ordering several? Each one can be different.</p>
       </div></div>
       <div class="card mb-2"><div class="card-body">
         <h5 class="fw-bold mb-1"><i class="bi bi-credit-card-2-front me-2" style="color: var(--color-primary-new)"></i>3. Pay the deposit</h5>
@@ -386,11 +386,9 @@
         <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq0" aria-expanded="false" aria-controls="faq0">Do I need an account?</button></h2>
           <div id="faq0" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">No. Your orders, cart and saved designs are remembered on your phone. Keep your tracking ID to look an order up anywhere.</div></div></div>
         <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="false" aria-controls="faq1">Why a deposit?</button></h2>
-          <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">Each piece is made or dyed for you, so the deposit covers materials and dye. The balance is paid before or on delivery.</div></div></div>
-        <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">Is the colour preview exact?</button></h2>
-          <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">It is a guide. It works best on plain items on a plain background, and the final dye may vary slightly.</div></div></div>
-        <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">How do I sell or list a service?</button></h2>
-          <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">Open List Your Business, fill in the short form, and we review it before it goes live.</div></div></div>
+          <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">Each piece is made for you, so the deposit covers materials. The balance is paid before or on delivery.</div></div></div>
+        <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">How do I sell or list a service?</button></h2>
+          <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">Open List Your Business, fill in the short form, and we review it before it goes live.</div></div></div>
       </div>
     </div>
   </section>
@@ -481,7 +479,7 @@
       <p class="card card-body alert alert-secondary">Made-to-order fashion and home pieces, from designers who do it with care.</p>
       <div class="card mb-2"><div class="card-body">
         <h5 class="fw-bold mb-1"><i class="bi bi-shop me-2" style="color: var(--color-primary-new)"></i>Who we are</h5>
-        <p class="mb-0">CUDWEARS is a Nigerian marketplace for clothing, footwear, bags and home pieces. You choose the colours, size and modifications, and the designer makes it for you. We also connect you with tailors, fitting sessions and outfit rentals.</p>
+        <p class="mb-0">CUDWEARS is a Nigerian marketplace for clothing, footwear, bags and home pieces. You choose the size and modifications, and the designer makes it for you. We also connect you with tailors, fitting sessions and outfit rentals.</p>
       </div></div>
       <div class="card mb-2"><div class="card-body">
         <h5 class="fw-bold mb-1"><i class="bi bi-heart me-2" style="color: var(--color-primary-new)"></i>Our promise</h5>
@@ -584,7 +582,7 @@
       <strong id="sidebarLiveCount">&mdash;</strong>
       <small style="font-size:10px;color:#fff;">Online Now</small>
     </div>
-    <div class="widget col custom-slate-gradient">Any Colour</div>
+    <div class="widget col custom-slate-gradient">Made To Measure</div>
     <div class="widget col custom-slate-gradient">Track Your Order</div>
   </div>
 
@@ -642,6 +640,7 @@
 <script src="js/wears.js" defer></script>
 <script src="js/hub.js" defer></script>
 <script src="js/sidebar.js" defer></script>
+<script src="js/nav.js" defer></script>
 
   </body>
 </html>

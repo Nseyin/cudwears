@@ -1,4 +1,4 @@
-/* CUDWEARS core: Supabase data, market grid, product sheet (colours, sizes, modifications, measurements),
+/* CUDWEARS core: Supabase data, market grid, product sheet (sizes, modifications, measurements),
    cart + checkout, order tracking, size guide, help form. Runs inside the CUDMAZE-style shell. */
 (function () {
   'use strict';
@@ -40,7 +40,9 @@
     get products() { return P; }, get listings() { return LST; },
     onData: function (fn) { if (P.length || LST.length || window.CWX._loaded) fn(); else dataCbs.push(fn); },
     openProduct: function (id) { var p = P.filter(function (x) { return x.id === id; })[0]; if (p) openP(p); },
-    filter: applyFilter, go: go
+    filter: applyFilter, go: go,
+    overlayOpen: function () { return openStack.length > 0; },
+    closeOverlays: function () { openStack.slice().forEach(closeOv); }
   };
 
   function go(tab) { if (typeof openTab === 'function') openTab(null, tab); var m = document.querySelector('.content-main'); if (m) m.scrollTop = 0; window.scrollTo(0, 0); }
@@ -52,6 +54,8 @@
     var o = ov(id), body = o.querySelector('.pm-scroll');
     body.replaceChildren.apply(body, [].concat(nodes).flat(9).filter(Boolean));
     o.classList.add('visible'); o.setAttribute('aria-hidden', 'false'); body.scrollTop = 0;
+    /* one history entry per open sheet, so the phone's Back button closes the sheet instead of leaving the page */
+    if (!openStack.length) { try { history.pushState(Object.assign({}, history.state, { cwOv: 1 }), '', location.href); } catch (e) {} }
     if (openStack.indexOf(id) < 0) openStack.push(id);
     document.body.style.overflow = 'hidden';
   }
@@ -60,7 +64,10 @@
     o.classList.remove('visible'); o.setAttribute('aria-hidden', 'true');
     openStack = openStack.filter(function (x) { return x !== id; });
     if (!openStack.length) document.body.style.overflow = '';
-    if (id === 'productModal' && /^#p=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    if (id === 'productModal' && /^#p=/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search);
+    if (!openStack.length) setTimeout(function () {   /* drop the sheet's history entry (unless another sheet opened straight away) */
+      if (!openStack.length && history.state && history.state.cwOv) history.back();
+    }, 0);
   }
   ['productModal', 'cartModal', 'orderModal'].forEach(function (id) {
     var o = ov(id);
@@ -241,7 +248,7 @@
   function renderInfo() {
     var d = $('#deliveryInfo'), p = $('#payInfo');
     if (d) d.replaceChildren(E('p', { class: 'mb-1' }, [ico('truck'), ' Estimated delivery: ', E('b', { text: S.lead_default }), ' after your deposit is confirmed.']), S.delivery_info ? E('div', { class: 'cw-pre', text: S.delivery_info }) : null);
-    if (p) p.replaceChildren(E('p', { class: 'mb-1', text: S.deposit_pct + '% deposit starts your order (materials and dye). The balance is paid before or on delivery. Pay by:' }),
+    if (p) p.replaceChildren(E('p', { class: 'mb-1', text: S.deposit_pct + '% deposit starts your order (materials). The balance is paid before or on delivery. Pay by:' }),
       E('ul', { class: 'mb-0' }, (S.methods.length ? S.methods : [{ label: 'Bank transfer' }]).map(function (m) { return E('li', { text: m.label + (m.bank ? ' (' + m.bank + ')' : '') }); })));
   }
 
@@ -261,77 +268,51 @@
     draw(); return box;
   }
   function openP(p) {
-    history.replaceState(null, '', '#p=' + p.id);
+    history.replaceState(history.state, '', '#p=' + p.id);
     var meas0 = LS.get('cw_meas', {}), lead = p.lead || S.lead_default, mk = FIELDS[p.cat] || FIELDS.clothing;
-    var blank = function (src) { return { cols: src ? src.cols.map(function (c) { return Object.assign({}, c); }) : [], size: src ? src.size : '', mods: new Set(src ? Array.from(src.mods) : []), note: src ? src.note : '', meas: src ? Object.assign({}, src.meas) : Object.assign({}, meas0) }; };
-    var s = { copies: [blank()], cur: 0, prev: null, imgI: 0 }, C = function () { return s.copies[s.cur]; };
+    var blank = function (src) { return { size: src ? src.size : '', mods: new Set(src ? Array.from(src.mods) : []), note: src ? src.note : '', meas: src ? Object.assign({}, src.meas) : Object.assign({}, meas0) }; };
+    var s = { copies: [blank()], cur: 0 }, C = function () { return s.copies[s.cur]; };
     var main = E('div', { class: 'cw-mainimg' }, [p.imgs[0] ? E('img', { src: img(p.imgs[0]), alt: p.name }) : E('div', { class: 'cw-noimg big' }, [ico('handbag')])]);
-    var pvnote = E('div', { class: 'cw-pvnote' });
     var thumbs = p.imgs.length > 1 ? E('div', { class: 'cw-thumbs' }, p.imgs.map(function (id, i) {
-      return E('img', { src: img(id), alt: 'View ' + (i + 1), class: i ? '' : 'on', onclick: function (e) { s.imgI = i; thumbs.querySelectorAll('img').forEach(function (x) { x.classList.remove('on'); }); e.target.classList.add('on'); showPrev(); } });
+      return E('img', { src: img(id), alt: 'View ' + (i + 1), class: i ? '' : 'on', onclick: function (e) { if (main.firstChild && main.firstChild.tagName === 'IMG') main.firstChild.src = img(id); thumbs.querySelectorAll('img').forEach(function (x) { x.classList.remove('on'); }); e.target.classList.add('on'); } });
     })) : null;
-    function showPrev() {
-      if (!p.imgs.length) return;
-      var im = main.firstChild, orig = img(p.imgs[s.imgI]), c = C().cols[s.prev];
-      if (!c) { im.src = orig; pvnote.textContent = C().cols.length ? 'Tap a chosen colour to preview it on the photo.' : ''; return; }
-      pvnote.textContent = 'Preparing preview\u2026';
-      CW.recolor(orig, c.hex).then(function (u) { if (C().cols[s.prev] === c) { im.src = u; pvnote.textContent = 'Previewing ' + c.name + ' on Item ' + (s.cur + 1) + '. A guide only, the final dye may vary slightly.'; } })
-        .catch(function () { im.src = orig; pvnote.textContent = 'Preview is not available for this photo.'; });
-    }
     var tabs = E('div', { class: 'cw-chips' }), editor = E('div');
-    function drawTabs() { tabs.replaceChildren.apply(tabs, s.copies.length > 1 ? s.copies.map(function (_, i) { return E('button', { type: 'button', class: 'cw-opt' + (i === s.cur ? ' on' : ''), text: 'Item ' + (i + 1), onclick: function () { s.cur = i; s.prev = C().cols.length ? 0 : null; drawTabs(); drawEditor(); showPrev(); } }); }) : []); }
+    function drawTabs() { tabs.replaceChildren.apply(tabs, s.copies.length > 1 ? s.copies.map(function (_, i) { return E('button', { type: 'button', class: 'cw-opt' + (i === s.cur ? ' on' : ''), text: 'Item ' + (i + 1), onclick: function () { s.cur = i; drawTabs(); drawEditor(); } }); }) : []); }
     function drawEditor() {
-      var c = C(), grid = E('div', { class: 'cw-sws' }), sel = E('div', { class: 'cw-selcols' }), has = function (n) { return c.cols.some(function (x) { return x.name === n; }); };
-      function addCol(x) { if (has(x.name)) return; if (c.cols.length >= 6) { toast('Up to 6 colours'); return; } c.cols.push(x); s.prev = c.cols.length - 1; drawC(); showPrev(); }
-      function drawC() {
-        grid.replaceChildren.apply(grid, CW.COLORS.map(function (cc) {
-          var n = cc[0], h = cc[1];
-          return E('button', { type: 'button', class: 'cw-sw' + (has(n) ? ' on' : ''), title: n, onclick: function () {
-            if (has(n)) { c.cols.splice(c.cols.findIndex(function (x) { return x.name === n; }), 1); s.prev = c.cols.length ? Math.min(s.prev == null ? 0 : s.prev, c.cols.length - 1) : null; drawC(); showPrev(); } else addCol({ name: n, hex: h });
-          } }, [E('i', { class: 'cw-dot', style: 'background:' + h }), E('span', { text: n })]);
-        }));
-        sel.replaceChildren.apply(sel, c.cols.map(function (x, i) {
-          return E('span', { class: 'cw-selc' + (s.prev === i ? ' pv' : '') }, [
-            E('button', { type: 'button', onclick: function () { s.prev = s.prev === i ? null : i; drawC(); showPrev(); } }, [E('i', { class: 'cw-dot', style: 'background:' + x.hex }), x.name]),
-            E('button', { type: 'button', 'aria-label': 'Remove ' + x.name, text: '\u00D7', onclick: function () { c.cols.splice(i, 1); s.prev = c.cols.length ? 0 : null; drawC(); showPrev(); money(); } })]);
-        }));
-        money();
-      }
-      var custom = E('input', { type: 'color', value: '#465f9f', 'aria-label': 'Pick any other colour', class: 'cw-picker', onchange: function (e) { addCol({ name: CW.nearest(e.target.value) + ' (custom ' + e.target.value.toUpperCase() + ')', hex: e.target.value }); } });
-      drawC();
+      var c = C();
       var mi = mk.map(function (k) { return E('input', { class: 'form-control', placeholder: k, 'aria-label': k, value: c.meas[k] || '', oninput: function (e) { c.meas[k] = e.target.value; } }); });
-      var note = E('textarea', { class: 'form-control', rows: 2, placeholder: 'e.g. "wine for the body, gold trim", fabric choice\u2026', oninput: function (e) { c.note = e.target.value; } }); note.value = c.note;
-      var parts = [E('div', { class: 'cw-lbl', text: 'Item ' + (s.cur + 1) + (s.copies.length > 1 ? ' of ' + s.copies.length : '') + ': colours (any you like, up to 6)' }), grid,
-        E('div', { class: 'cw-row' }, [custom, E('span', { class: 'pm-hint', text: 'Pick any other colour' })]), sel];
+      var note = E('textarea', { class: 'form-control', rows: 2, placeholder: 'e.g. "gold trim on the collar", fabric choice\u2026', oninput: function (e) { c.note = e.target.value; } }); note.value = c.note;
+      var parts = [];
+      if (s.copies.length > 1) parts.push(E('div', { class: 'cw-lbl', text: 'Item ' + (s.cur + 1) + ' of ' + s.copies.length }));
       if (p.sizes.length) parts.push(E('div', { class: 'cw-lbl', text: 'Size' }), chips(p.sizes, function (v) { return c.size === v; }, function (v) { c.size = v; money(); }));
       parts.push(E('details', { class: 'cw-dd' }, [E('summary', { text: 'My measurements (optional)' }), E('div', { class: 'cw-in' }, [E('p', { class: 'pm-hint', text: 'Saved on this phone for next time.' }), E('div', { class: 'cw-two' }, mi)])]));
       if (p.mods.length) parts.push(E('div', { class: 'cw-lbl', text: 'Modifications (optional)' }), chips(p.mods, function (v) { return c.mods.has(v); }, function (v) { if (c.mods.has(v)) c.mods.delete(v); else c.mods.add(v); money(); }));
       parts.push(E('div', { class: 'cw-lbl', text: 'Anything else you want changed?' }), note);
-      if (s.cur > 0) parts.push(E('button', { type: 'button', class: 'cw-opt', style: 'margin-top:10px', text: 'Copy choices from Item 1', onclick: function () { s.copies[s.cur] = blank(s.copies[0]); s.prev = null; drawEditor(); showPrev(); money(); } }));
+      if (s.cur > 0) parts.push(E('button', { type: 'button', class: 'cw-opt', style: 'margin-top:10px', text: 'Copy choices from Item 1', onclick: function () { s.copies[s.cur] = blank(s.copies[0]); drawEditor(); money(); } }));
       editor.replaceChildren.apply(editor, parts);
     }
     var qv = E('span', { class: 'cw-qv' }), sum = E('div', { class: 'cw-sum' }), err = E('div', { class: 'pm-error', hidden: true, role: 'alert' });
     function money() {
       var n = s.copies.length, t = p.price * n; qv.textContent = n;
       sum.replaceChildren.apply(sum, s.copies.map(function (c, i) {
-        return E('div', { class: 'cw-li pm-hint' }, [E('span', { text: 'Item ' + (i + 1) + ': ' + ([c.size, c.cols.map(function (x) { return x.name.replace(/ \(custom.*/, ''); }).join(', '), c.mods.size ? c.mods.size + ' modification' + (c.mods.size > 1 ? 's' : '') : ''].filter(Boolean).join(' \u00B7 ') || 'as in photo') }), E('span', { text: naira(p.price) })]);
+        return E('div', { class: 'cw-li pm-hint' }, [E('span', { text: 'Item ' + (i + 1) + ': ' + ([c.size, c.mods.size ? c.mods.size + ' modification' + (c.mods.size > 1 ? 's' : '') : ''].filter(Boolean).join(' \u00B7 ') || 'as in photo') }), E('span', { text: naira(p.price) })]);
       }).concat([E('hr'), E('div', { class: 'cw-li' }, [E('b', { text: 'Total (' + n + ' item' + (n > 1 ? 's' : '') + ')' }), E('b', { text: naira(t) })]),
-        E('div', { class: 'cw-li pm-hint' }, [E('span', { text: S.deposit_pct + '% deposit to start (materials and dye)' }), E('b', { text: naira(Math.ceil(t * S.deposit_pct / 100)) })])]));
+        E('div', { class: 'cw-li pm-hint' }, [E('span', { text: S.deposit_pct + '% deposit to start (materials)' }), E('b', { text: naira(Math.ceil(t * S.deposit_pct / 100)) })])]));
     }
     function setQty(n) {
       n = Math.max(1, Math.min(10, n));
       while (s.copies.length < n) s.copies.push(blank(s.copies[s.copies.length - 1]));
       while (s.copies.length > n) s.copies.pop();
-      if (s.cur >= n) s.cur = n - 1; if (s.prev != null && !C().cols[s.prev]) s.prev = null;
-      drawTabs(); drawEditor(); money(); showPrev();
+      if (s.cur >= n) s.cur = n - 1;
+      drawTabs(); drawEditor(); money();
     }
     function fail(m) { err.textContent = m; err.hidden = false; err.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     function lines() {
       var N = s.copies.length, mt = function (c) { return mk.map(function (k) { return c.meas[k] && String(c.meas[k]).trim() ? k + ' ' + String(c.meas[k]).trim() : ''; }).filter(Boolean); };
-      for (var i = 0; i < N; i++) if (p.sizes.length && !s.copies[i].size) { s.cur = i; s.prev = null; drawTabs(); drawEditor(); showPrev(); fail('Item ' + (i + 1) + ': choose a size (or enter measurements and pick the closest size).'); return null; }
+      for (var i = 0; i < N; i++) if (p.sizes.length && !s.copies[i].size) { s.cur = i; drawTabs(); drawEditor(); fail('Item ' + (i + 1) + ': choose a size (or enter measurements and pick the closest size).'); return null; }
       LS.set('cw_meas', s.copies[0].meas);
       return s.copies.map(function (c, i) {
-        return { pid: p.id, name: p.name, price: p.price, img: p.imgs[0] || '', qty: 1, colours: c.cols, size: c.size, mods: Array.from(c.mods),
+        return { pid: p.id, name: p.name, price: p.price, img: p.imgs[0] || '', qty: 1, size: c.size, mods: Array.from(c.mods),
           note: [N > 1 ? 'Item ' + (i + 1) + ' of ' + N : '', c.note.trim(), mt(c).length ? 'Measurements: ' + mt(c).join(', ') : ''].filter(Boolean).join('\n') };
       });
     }
@@ -341,9 +322,9 @@
     var shareBtn = E('button', { type: 'button', class: 'btn btn-ghost', text: 'Share', onclick: function () { var url = location.origin + '/p/' + p.id; if (navigator.share) navigator.share({ title: p.name + ' | CUDWEARS', text: p.name + ' on CUDWEARS', url: url }).catch(function () {}); else copy(url, 'Link copied'); } });
     var askBtn = E('button', { type: 'button', class: 'btn btn-ghost', onclick: function () { openWA(WA, 'Hello CUDWEARS, I have a question about ' + p.name + ' (' + location.origin + '/p/' + p.id + ').'); } }, [ico('whatsapp'), ' Ask']);
     drawTabs(); drawEditor(); money();
-    openOv('productModal', [main, thumbs, pvnote, E('h2', { text: p.name, class: 'mt-2' }), E('div', { class: 'product-price', style: 'font-size:1.15rem', text: naira(p.price) }), p.seller ? E('p', { class: 'pm-hint' }, ['Sold by ', E('a', { href: '#', text: p.seller, onclick: function (e) { e.preventDefault(); closeOv('productModal'); applyFilter(p.seller); } })]) : null, p.desc ? E('p', { class: 'pm-desc', text: p.desc }) : null,
+    openOv('productModal', [main, thumbs, E('h2', { text: p.name, class: 'mt-2' }), E('div', { class: 'product-price', style: 'font-size:1.15rem', text: naira(p.price) }), p.seller ? E('p', { class: 'pm-hint' }, ['Sold by ', E('a', { href: '#', text: p.seller, onclick: function (e) { e.preventDefault(); closeOv('productModal'); applyFilter(p.seller); } })]) : null, p.desc ? E('p', { class: 'pm-desc', text: p.desc }) : null,
       E('div', { class: 'cw-info' }, [ico('truck'), ' Estimated delivery: ', E('b', { text: lead })]),
-      E('div', { class: 'cw-lbl', text: 'How many?' }), E('div', { class: 'cw-row' }, [E('div', { class: 'pm-qty' }, [E('button', { type: 'button', 'aria-label': 'Fewer', text: '\u2212', onclick: function () { setQty(s.copies.length - 1); } }), qv, E('button', { type: 'button', 'aria-label': 'More', text: '+', onclick: function () { setQty(s.copies.length + 1); } })]), E('span', { class: 'pm-hint', text: 'Each item can have its own size, colours and modifications.' })]),
+      E('div', { class: 'cw-lbl', text: 'How many?' }), E('div', { class: 'cw-row' }, [E('div', { class: 'pm-qty' }, [E('button', { type: 'button', 'aria-label': 'Fewer', text: '\u2212', onclick: function () { setQty(s.copies.length - 1); } }), qv, E('button', { type: 'button', 'aria-label': 'More', text: '+', onclick: function () { setQty(s.copies.length + 1); } })]), E('span', { class: 'pm-hint', text: 'Each item can have its own size and modifications.' })]),
       tabs, editor, sum, err, E('div', { class: 'cw-actions' }, [buyBtn, addBtn]), E('div', { class: 'cw-actions two' }, [saveBtn, shareBtn, askBtn])]);
   }
 
@@ -380,7 +361,7 @@
           E('button', { type: 'button', class: 'cw-x', 'aria-label': 'Remove ' + it.name, text: '\u00D7', onclick: function () { cart.splice(i, 1); saveCart(); if (!cart.length) openCart(); else draw(); } })]);
       }));
       var t = cart.reduce(function (a, x) { return a + x.price; }, 0), d = Math.ceil(t * S.deposit_pct / 100);
-      sum.replaceChildren(E('div', { class: 'cw-li' }, [E('b', { text: 'Total (' + cart.length + ' item' + (cart.length > 1 ? 's' : '') + ')' }), E('b', { text: naira(t) })]), E('div', { class: 'cw-li pm-hint' }, [E('span', { text: S.deposit_pct + '% deposit to start (materials and dye)' }), E('b', { text: naira(d) })]), E('div', { class: 'cw-li pm-hint' }, [E('span', { text: 'Balance before / on delivery' }), E('span', { text: naira(t - d) })]));
+      sum.replaceChildren(E('div', { class: 'cw-li' }, [E('b', { text: 'Total (' + cart.length + ' item' + (cart.length > 1 ? 's' : '') + ')' }), E('b', { text: naira(t) })]), E('div', { class: 'cw-li pm-hint' }, [E('span', { text: S.deposit_pct + '% deposit to start (materials)' }), E('b', { text: naira(d) })]), E('div', { class: 'cw-li pm-hint' }, [E('span', { text: 'Balance before / on delivery' }), E('span', { text: naira(t - d) })]));
     }
     var payBox = S.methods.length ? E('div', {}, [E('div', { class: 'cw-lbl', text: 'How would you like to pay your deposit?' }), chips(S.methods.map(function (m) { return m.label; }), function (v) { return pay === v; }, function (v) { pay = v; }), E('p', { class: 'pm-hint', text: 'No online payment is forced. Pay by bank transfer or the app you prefer, then send us your receipt on WhatsApp.' })]) : null;
     draw();

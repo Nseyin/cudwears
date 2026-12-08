@@ -655,13 +655,7 @@ document.addEventListener('DOMContentLoaded', function () {
         openTab(null, 'tab1');
     }
 
-    // Restore last visited tab after Home renders
-    try {
-        var saved = localStorage.getItem('cudfirm_last_tab');
-        if (saved && saved !== 'tab1' && document.getElementById(saved)) {
-            setTimeout(function() { openTab(null, saved); }, 50);
-        }
-    } catch(e) {}
+    // The site always opens on Home (it no longer jumps back to the last page you visited)
 
     // STEP 2: Store sections for global search
     var contentMain = document.querySelector('.content-main');

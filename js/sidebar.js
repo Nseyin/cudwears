@@ -23,19 +23,25 @@
     var head = g.querySelector('.nav-group-head');
     if (!head) return;
     head.addEventListener('click', function () {
-      if (filtering) return;
       var willOpen = !g.classList.contains('is-open');
+      if (filtering) { setOpen(g, willOpen); return; }   /* while searching, just toggle this one group */
       groups.forEach(function (x) { setOpen(x, x === g ? willOpen : false); });
     });
   });
 
-  /* keep the group of the current page open whenever the active page changes */
+  /* Open the group of the current page, but ONLY when the current page actually changes.
+     (Reacting to every class change used to snap a tapped group shut again, which made the menu look frozen.) */
+  var lastActive = root.querySelector('.tab-button.active');
+  function onActiveChange() {
+    var a = root.querySelector('.tab-button.active');
+    if (a === lastActive) return;
+    lastActive = a;
+    if (filtering || !a) return;
+    var g = a.closest('.nav-group');
+    if (g && !g.classList.contains('is-open')) openOnly(g);
+  }
   if (window.MutationObserver) {
-    new MutationObserver(function () {
-      if (filtering) return;
-      var g = activeGroup();
-      if (g && !g.classList.contains('is-open')) openOnly(g);
-    }).observe(root, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(onActiveChange).observe(root, { subtree: true, attributes: true, attributeFilter: ['class'] });
   }
 
   /* filter: the original handler hides/shows buttons; this runs right after it
